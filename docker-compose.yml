@@ -1,0 +1,17 @@
+# Local database: Postgres 18 with pgvector. Only the help articles' passages and their vectors live here.
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DB: support
+    ports:
+      - "5434:5432"
+    volumes:
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/00-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d support"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

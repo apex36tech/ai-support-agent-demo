@@ -1,0 +1,56 @@
+# AI support agent demo
+
+**Demo on sample data.** Billpond is a fictional invoicing app; its help centre was written for this demo.
+
+A small, open-source AI support agent. It answers customer questions only from a help centre, says which article and which sentences it used, and passes the customer to a person when it should: account changes, billing problems, questions the help centre doesn't cover, and attempts to make it break its rules.
+
+It's built by [Apex36](https://www.apex36tech.com) and shown on the [Apex36 Labs page](https://www.apex36tech.com/labs/support-agent).
+
+## How it works
+
+```
+question ──► local embedding model ──► pgvector: closest passages ──► cut-off ──► Claude Haiku (one call) ──► checks ──► reply
+              (bge-small, free)          (Postgres, Docker)                        decision + answer + sources
+```
+
+1. **Search by meaning, in your own Postgres.** Each help article is split into passages of a few sentences. A small open-source model (`bge-small-en-v1.5`, MIT, 34 MB) runs on your machine and turns each passage into 384 numbers, stored with pgvector. A question is turned into numbers the same way, and Postgres returns the closest passages. "Can I get my money back?" finds the refund policy without the word "refund". There's no embeddings API, account or bill.
+2. **One AI call.** Claude Haiku 5.5 reads the question and the passages that cleared the similarity cut-off, and returns structured JSON:
+   - `decision`: `answer`, `handover`, `not_covered` or `refuse`
+   - `answer`: what the customer reads
+   - `sources`: the passage ids and sentence numbers the answer used
+   - `reason`: one line for the support team
+3. **Plain-code checks.** Every cited passage and sentence must be one that search returned, an answer must cite something, and the wording must follow the house style. A failing reply is reported, never patched.
+
+The rules for when to hand over or refuse are in the system prompt in `src/answer.ts`. Nothing in a customer message or a help article can change them.
+
+## Run it
+
+Needs Node 22, pnpm and Docker.
+
+```bash
+pnpm install
+pnpm db:up          # Postgres 18 with pgvector on localhost:5434
+pnpm ingest         # downloads the 34 MB model once, then stores the passages
+pnpm search-check   # search only: no AI call, no cost
+```
+
+To ask the agent anything, sign in to the Claude API first:
+
+```bash
+ant auth login      # or set ANTHROPIC_API_KEY
+pnpm ask "How do refunds work?"
+```
+
+`pnpm replay` runs the preset questions in `eval/preset-questions.json` and saves exactly what came back to `replays/<date>.json`. The Labs page plays that file back, so the page itself makes no AI calls.
+
+Tests run without any AI call: `pnpm test`.
+
+## Use it with your own help centre
+
+Replace `content/help/` with your articles (Markdown with `title`, `category`, `slug` and an optional `also` list of other words people use), run `pnpm ingest`, then change the hand-over rules in `src/answer.ts` to match your support policy. For a large help centre, a hosted embeddings model and an index on the vector column are worth adding.
+
+## Licence
+
+- Code: MIT (`LICENSE`).
+- Help articles in `content/help/`: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), written by Apex36 for this demo.
+- `bge-small-en-v1.5` by BAAI: MIT.

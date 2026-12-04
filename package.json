@@ -1,0 +1,36 @@
+{
+  "name": "ai-support-agent-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Demo on sample data: an AI support agent for Billpond, a fictional invoicing app. Answers from the help centre with its source, and hands over to a person when it should.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13 <23"
+  },
+  "packageManager": "pnpm@10.12.4",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run test/content.test.ts test/answer.test.ts",
+    "db:up": "docker compose up -d --wait",
+    "ingest": "tsx scripts/ingest.ts",
+    "ask": "tsx scripts/ask.ts",
+    "search-check": "tsx scripts/search-check.ts",
+    "replay": "tsx scripts/replay.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.17.0",
+    "@huggingface/transformers": "4.3.2",
+    "gray-matter": "4.0.3",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/pg": "8.23.1",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
