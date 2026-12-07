@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { claude } from "../src/answer.js";
 import { handle } from "../src/agent.js";
 import { connect } from "../src/db.js";
+import { toResponse } from "../src/respond.js";
 
 const PORT = Number(process.env.PORT ?? 4173);
 const PAGE = process.argv[2];
@@ -55,22 +56,7 @@ createServer(async (req, res) => {
   total++;
 
   try {
-    const t = await handle(db, ask, question);
-    const used = new Map(t.reply.sources.map((s) => [s.passage_id, s.sentences]));
-    send(res, 200, {
-      decision: t.reply.decision,
-      answer: t.reply.answer,
-      reason: t.reply.reason,
-      blocked: t.blocked,
-      problems: t.problems,
-      looked: t.search.looked.map(({ title, category, similarity }) => ({ title, category, similarity })),
-      read: t.search.passages.length,
-      sources: t.blocked ? [] : t.search.passages.filter((p) => used.has(p.id)).map((p) => ({
-        title: p.title,
-        category: p.category,
-        sentences: p.sentences.map((text, i) => ({ text, used: used.get(p.id)!.includes(i + 1) })),
-      })),
-    });
+    send(res, 200, toResponse(await handle(db, ask, question)));
   } catch (e) {
     console.error((e as Error).message.slice(0, 200));
     send(res, 502, { error: "The assistant could not reply. Check the terminal for the reason." });

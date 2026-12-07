@@ -10,6 +10,7 @@
   },
   "packageManager": "pnpm@10.12.4",
   "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/fetch-model.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:unit": "vitest run test/content.test.ts test/answer.test.ts",

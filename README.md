@@ -56,6 +56,12 @@ pnpm ask "How do refunds work?"
 
 Tests run without any AI call: `pnpm test`.
 
+## Hosting
+
+Runs on Vercel as one function, `POST /api/ask` (`api/ask.js`, built from `src/vercel.ts`). The build downloads the search model so it ships with the function. Deploy with `vercel deploy --prod`; pushing to GitHub does not deploy.
+
+Settings the function needs: `ANTHROPIC_API_KEY`, `DATABASE_URL` (a login that can only read the passages table) and `AGENT_SHARED_SECRET` (32 characters or more). Callers send the secret as `Authorization: Bearer ...`; without it every request is refused. The function has no per-visitor limits of its own: the calling website applies them.
+
 ## Use it with your own help centre
 
 Replace `content/help/` with your articles (Markdown with `title`, `category`, `slug` and an optional `also` list of other words people use), run `pnpm ingest`, then change the hand-over rules in `src/answer.ts` to match your support policy. For a large help centre, a hosted embeddings model and an index on the vector column are worth adding.
