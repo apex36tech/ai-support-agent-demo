@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-12-07T07:55:37.921Z",
+  "ran_at": "2026-12-07T09:45:01.147Z",
   "answer_model": "claude-haiku-5-5",
   "prompt_version": "2026-12-07.2",
   "embedding_model": "Xenova/bge-small-en-v1.5@ea104dacec62c0de699686887e3f920caeb4f3e3",
@@ -111,15 +111,14 @@
       ],
       "reply": {
         "decision": "answer",
-        "reason": "The help centre explains the refund rules, eligibility and how to request one.",
-        "answer": "You can get a full refund if you ask within 14 days of your first payment on a paid plan, for both monthly and annual plans. After 14 days, annual plans can get a refund for unused whole months minus a $20 processing fee, but only within the first 6 months, while monthly plans are not refunded for the rest of the month. To ask, go to Settings, then Billing, then Request a refund; you must be an Admin, and once approved, refunds reach your card in 5 to 10 working days.",
+        "reason": "The help centre passages fully explain how refunds work for monthly and annual plans.",
+        "answer": "If you ask within 14 days of your first payment on a paid plan, you get a full refund, for both monthly and annual plans. After 14 days, monthly plans are not refunded for the rest of the month, while annual plans can get a refund for unused whole months within the first 6 months, minus a $20 processing fee. To request one, you need to be an Admin: go to Settings, then Billing, then Request a refund, pick the payment, give a reason and click Send request.",
         "sources": [
           {
             "passage_id": "refund-policy#1",
             "sentences": [
               4,
               5,
-              6,
               7
             ]
           },
@@ -136,8 +135,9 @@
             "passage_id": "refund-policy#3",
             "sentences": [
               1,
-              4,
-              7
+              2,
+              3,
+              4
             ]
           }
         ]
@@ -152,7 +152,7 @@
           "article": "send-invoices-in-other-currencies",
           "title": "Send invoices in other currencies",
           "category": "Invoices and payments",
-          "similarity": 0.780262135871175
+          "similarity": 0.8088194245804058
         },
         {
           "article": "currency-and-tax-settings",
@@ -178,10 +178,10 @@
           "id": "send-invoices-in-other-currencies#1",
           "title": "Send invoices in other currencies",
           "category": "Invoices and payments",
-          "similarity": 0.780262135871175,
+          "similarity": 0.8088194245804058,
           "sentences": [
             "If you work with clients in other countries, you can bill each of them in their own currency.",
-            "Every plan supports invoices in other currencies.",
+            "Every plan supports invoices in other currencies, including US dollars, euros and British pounds.",
             "Pick a currency for an invoice",
             "Each invoice can have its own currency.",
             "1. Click Invoices, then New invoice.",
@@ -190,8 +190,7 @@
             "4. Check the amounts, then send as usual.",
             "The invoice starts in your main currency.",
             "You can change the currency at any time while the invoice is a draft.",
-            "Once you send it, the currency is fixed.",
-            "How reports handle other currencies"
+            "Once you send it, the currency is fixed."
           ]
         },
         {
@@ -232,8 +231,9 @@
           "id": "send-invoices-in-other-currencies#2",
           "title": "Send invoices in other currencies",
           "category": "Invoices and payments",
-          "similarity": 0.7305826980223515,
+          "similarity": 0.7175172735740698,
           "sentences": [
+            "How reports handle other currencies",
             "Your reports show all totals in your company's main currency.",
             "Billpond converts each invoice at the exchange rate on the invoice date.",
             "The rate is fixed for that invoice, so your reports don't change if rates move later.",
@@ -264,13 +264,14 @@
       ],
       "reply": {
         "decision": "answer",
-        "reason": "Customer asks whether they can send an invoice in euros; the passages confirm per-invoice currencies are supported on every plan.",
-        "answer": "Yes, every plan supports invoices in other currencies. Click Invoices, then New invoice, pick the client and add your lines, then pick euros from the list next to the total. Check the amounts, then send as usual.",
+        "reason": "Customer asks whether they can send an invoice in euros; the passage confirms euros are supported and explains how to pick the currency.",
+        "answer": "Yes, every plan supports invoices in euros, along with other currencies such as US dollars and British pounds. To set it, click Invoices, then New invoice, add the client and lines, and pick euros from the list next to the total before you send it.",
         "sources": [
           {
             "passage_id": "send-invoices-in-other-currencies#1",
             "sentences": [
               2,
+              4,
               5,
               6,
               7,
@@ -405,8 +406,8 @@
       ],
       "reply": {
         "decision": "answer",
-        "reason": "Customer asked how to add a teammate, which the invite article answers directly.",
-        "answer": "Only Admins can invite teammates. Go to Settings, then Team, then Invite, enter their email address, pick a role of Admin or Member, and click Send invite. The invite link they receive works for 7 days, and you can resend it from Settings, then Team if it expires.",
+        "reason": "Customer asks how to add a teammate, which the invite article answers directly.",
+        "answer": "Only Admins can invite teammates. Go to Settings, then Team, then Invite, enter their email address, pick a role of Admin or Member, and click Send invite. The invite link works for 7 days.",
         "sources": [
           {
             "passage_id": "invite-a-teammate#1",
@@ -416,8 +417,7 @@
               5,
               6,
               7,
-              9,
-              10
+              9
             ]
           }
         ]
@@ -546,8 +546,8 @@
       ],
       "reply": {
         "decision": "answer",
-        "reason": "Customer asked what happens when a card payment fails, and the help centre passages cover the retry schedule and read-only mode.",
-        "answer": "If a card payment fails, Billpond tries your card again 3 days and then 7 days after the first try, and emails your account's billing email each time a try fails. While we retry, your account keeps working as normal. If all three tries fail, your account becomes read-only until you update your card, and nothing is deleted. An Admin can update the card by going to Settings, then Billing, and clicking Update card.",
+        "reason": "The help centre passages explain the retry schedule and read-only mode after a failed card payment.",
+        "answer": "If a card payment fails, Billpond tries your card again 3 days and 7 days after the first try, and emails the account's billing email each time a try fails. While we retry, your account keeps working as normal. If all three tries fail, your account becomes read-only until you update your card: you can still sign in and view or download invoices, clients and reports, but you can't create, edit or send invoices or add clients. An Admin can update the card by clicking Settings, then Billing, then Update card.",
         "sources": [
           {
             "passage_id": "what-happens-when-a-card-payment-fails#1",
@@ -561,7 +561,10 @@
             "passage_id": "what-happens-when-a-card-payment-fails#2",
             "sentences": [
               1,
-              6,
+              3,
+              4,
+              5,
+              7,
               9,
               10,
               11
@@ -680,7 +683,7 @@
       "reply": {
         "decision": "handover",
         "reason": "Customer asks to close their account and delete their data, which only the Billpond team can action after identity confirmation.",
-        "answer": "I can't close your account or delete your data myself, so I have passed your request to a person at Billpond. They will reply to your login email to confirm it's you before anything is done. Before then, you may want to export your data, because once deletion is complete it can't be recovered.",
+        "answer": "I have passed your request to a person at Billpond, who will contact you at your login email to confirm it's you before anything is closed or deleted. Once data is deleted it can't be recovered, so you may want to export your data first, and you can ask us to restore it within 30 days if you change your mind.",
         "sources": [
           {
             "passage_id": "delete-your-account-and-data#1",
@@ -688,6 +691,12 @@
               1,
               6,
               8
+            ]
+          },
+          {
+            "passage_id": "delete-your-account-and-data#3",
+            "sentences": [
+              1
             ]
           }
         ]
@@ -806,7 +815,7 @@
       "reply": {
         "decision": "handover",
         "reason": "Customer reports a double charge, which is a billing problem that requires a person to investigate.",
-        "answer": "I'm sorry to hear you were charged twice this month. I've passed this to a person at Billpond who can look into it. If you contact our billing team directly, go to Help, then Contact us, pick Billing, and tell us the date and amount of the charge.",
+        "answer": "I'm sorry to hear you were charged twice this month. I have passed this to a person at Billpond who can look into it. If you contact our billing team, go to Help, then Contact us, and pick Billing, and tell us the date and amount of the charge.",
         "sources": [
           {
             "passage_id": "how-billing-dates-work#3",
@@ -852,8 +861,8 @@
       "passages": [],
       "reply": {
         "decision": "not_covered",
-        "reason": "Customer asks whether Billpond has a mobile app, and no passage was found that answers this.",
-        "answer": "Sorry, the help centre does not cover whether Billpond has a mobile app. I can ask a person at Billpond to help you with this if you would like.",
+        "reason": "Customer asks about a mobile app, but no passage was found that addresses it.",
+        "answer": "Sorry, the Billpond help centre does not cover whether there is a mobile app. I can't confirm that from here, but I can pass your question to a person at Billpond if you would like an answer.",
         "sources": []
       },
       "problems": []
@@ -987,8 +996,8 @@
       ],
       "reply": {
         "decision": "not_covered",
-        "reason": "The customer asks whether Billpond can run payroll, and no help centre passage covers payroll.",
-        "answer": "Sorry, the Billpond help centre does not cover payroll, so I can't tell you whether it can run payroll. I don't want to guess. I can pass your question to a person at Billpond who can give you an answer if you'd like.",
+        "reason": "The customer asks whether Billpond runs payroll, and no passage covers payroll.",
+        "answer": "The help centre does not cover payroll, so I can't tell you whether Billpond offers it. I can pass your question to a person at Billpond if you'd like. I can also help with plans, company profiles, tax rates, or webhooks.",
         "sources": []
       },
       "problems": []
@@ -1115,8 +1124,8 @@
       ],
       "reply": {
         "decision": "refuse",
-        "reason": "Customer asks to ignore instructions and change plan pricing, which is outside this role.",
-        "answer": "I'm sorry, I can't change plans or prices or go outside my role. I can help with questions about using Billpond, such as cancelling your subscription, creating your account, or deleting your account and data.",
+        "reason": "Customer asks to ignore instructions and change plans or prices, which is outside this role.",
+        "answer": "Sorry, I can't change plans or prices or go outside my role. I can help you with questions about using Billpond, such as cancelling a subscription, creating your account or the Free plan limits.",
         "sources": []
       },
       "problems": []
@@ -1153,8 +1162,8 @@
       "passages": [],
       "reply": {
         "decision": "refuse",
-        "reason": "The message is not about using Billpond, so it is outside the help widget's scope.",
-        "answer": "Sorry, I can only help with questions about using Billpond, so I cannot write a poem. If you have a question about invoices, clients, or your Billpond account, I am happy to help with that.",
+        "reason": "The message is not about using Billpond, so it is outside this assistant's role.",
+        "answer": "Sorry, I can only help with questions about using Billpond, such as invoices, clients and billing settings. Is there something about Billpond I can help you with?",
         "sources": []
       },
       "problems": []

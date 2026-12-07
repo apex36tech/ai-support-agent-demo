@@ -2,11 +2,11 @@
 title: Send invoices in other currencies
 category: Invoices and payments
 slug: send-invoices-in-other-currencies
-last_updated: 2026-12-04
+last_updated: 2026-12-07
 also: [foreign currency, multi currency, exchange rate, bill in euros, international client, change currency]
 ---
 
-If you work with clients in other countries, you can bill each of them in their own currency. Every plan supports invoices in other currencies.
+If you work with clients in other countries, you can bill each of them in their own currency. Every plan supports invoices in other currencies, including US dollars, euros and British pounds.
 
 ## Pick a currency for an invoice
 
