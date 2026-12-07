@@ -2,6 +2,10 @@
 
 Source: the Labs handoff of 4 Dec 2026 (`spec/LABS-TIER1-PART2-AND-TIER2.md`, section 2). **The scope below replaces much of that spec**, by the owner's decision on 4 Dec 2026: fewer AI services, a simple architecture, and no running cost.
 
+## Update, 7 Dec 2026
+
+The website page is being built as a **live chat** instead of a replay, so some rows below about the website no longer describe it. It is not launched: the agent is not hosted, and rate limits and a spend cap still have to be built first.
+
 ## What changed from the spec, and why
 
 | Spec | This repo | Why |
@@ -47,8 +51,10 @@ Source: the Labs handoff of 4 Dec 2026 (`spec/LABS-TIER1-PART2-AND-TIER2.md`, se
 - [x] `eval/search-questions.json` (36 covered, 10 not covered) and the cut-off chosen from it
 - [x] Search integration test on the Docker database (`test/search.test.ts`)
 - [x] README
-- [ ] The replay run (needs Claude credentials), saved to `replays/`
-- [ ] Website: the Labs page replays `replays/<date>.json`
+- [x] The replay run, saved to `replays/`
+- [x] Guardrails (`src/guard.ts`) and attack questions (`pnpm guardrails`)
+- [ ] Hosting with rate limits and a spend cap, before the live chat can launch
+- [ ] Website: the Labs page (live chat, in review)
 
 ## Choosing the cut-off
 

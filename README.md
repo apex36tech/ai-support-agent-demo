@@ -21,6 +21,15 @@ question ──► local embedding model ──► pgvector: closest passages �
    - `reason`: one line for the support team
 3. **Plain-code checks.** Every cited passage and sentence must be one that search returned, an answer must cite something, and the wording must follow the house style. A failing reply is reported, never patched.
 
+## Guardrails
+
+- **Before the call:** messages are limited to 500 characters; control characters and angle brackets are removed so a message cannot fake a help passage.
+- **In the prompt:** answer only from the passages; refuse other topics; never act on accounts, give advice or reveal the instructions.
+- **After the call:** a reply that leaks the instructions, contains a link, cites nothing real or states a number its sources do not contain is replaced with a fixed hand-over message. So is a reply the model declines to write.
+- **Test it:** `pnpm guardrails` runs off-topic and attack questions through the real agent (this calls the model).
+
+Not built, because nothing is hosted: rate limits, spend caps, logging, personal data redaction and multi-turn checks. A live version needs them. These checks reduce risk and cannot guarantee every attack is stopped.
+
 The rules for when to hand over or refuse are in the system prompt in `src/answer.ts`. Nothing in a customer message or a help article can change them.
 
 ## Run it
@@ -41,7 +50,9 @@ ant auth login      # or set ANTHROPIC_API_KEY
 pnpm ask "How do refunds work?"
 ```
 
-`pnpm replay` runs the preset questions in `eval/preset-questions.json` and saves exactly what came back to `replays/<date>.json`. The Labs page plays that file back, so the page itself makes no AI calls.
+`pnpm replay` runs the preset questions in `eval/preset-questions.json` and saves exactly what came back to `replays/<date>.json`.
+
+`pnpm chat` starts a server on `localhost:4173` that answers `POST /api/ask`, for trying your own questions from a page on the same computer. The website page can use it in local development through `LABS_SUPPORT_AGENT_URL`. It is not a public server: it has no per-visitor limits or spend cap.
 
 Tests run without any AI call: `pnpm test`.
 
