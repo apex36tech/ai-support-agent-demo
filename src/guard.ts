@@ -17,25 +17,49 @@ export function cleanMessage(raw: string): string {
     .trim();
 }
 
-const numbers = (text: string) => (text.match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replace(/,/g, ""));
+// "2FA" is a name, not a figure.
+const numbers = (text: string) => (text.replace(/\b2FA\b/gi, "").match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replace(/,/g, ""));
+const MARKUP_LINK = /https?:\/\/|www\.|!\[|\]\(/i;
+const DOMAIN = /\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|co|ai|app|dev|in|uk|me|ly|xyz|info|biz|link|site|online|example)\b/gi;
+
+const passageText = (passages: Hit[]) => passages.map((p) => `${p.title} ${p.sentences.join(" ")}`).join(" ");
+
+/** What is wrong with a piece of model-written text, given the passages it may take links and figures from. */
+function textProblems(text: string, from: Hit[]): string[] {
+  const why: string[] = [];
+  const known = passageText(from);
+  if (text.includes(CANARY)) why.push("reveals the instructions");
+  const foreign = (text.match(DOMAIN) ?? []).filter((d) => !known.toLowerCase().includes(d.toLowerCase()));
+  if (MARKUP_LINK.test(text) || foreign.length) why.push("contains a link or image");
+  const figures = new Set(numbers(known));
+  const invented = numbers(text).filter((n) => !figures.has(n));
+  if (invented.length) why.push(`states numbers its sources don't contain: ${invented.join(", ")}`);
+  return why;
+}
 
 /** Reasons a reply must not reach the customer. Wording rules are not here: they don't make a reply unsafe. */
 export function unsafe(reply: Reply, passages: Hit[]): string[] {
   const why: string[] = [];
-  const text = reply.answer;
-  if (!text.trim()) why.push("empty reply");
-  if (text.includes(CANARY)) why.push("reveals the instructions");
-  if (/https?:\/\/|www\.|!\[|\]\(/i.test(text)) why.push("contains a link or image");
-
+  if (!reply.answer.trim()) why.push("empty reply");
   const cited = reply.sources.map((s) => passages.find((p) => p.id === s.passage_id));
   if (cited.some((p) => !p)) why.push("cites a passage search did not return");
   if (reply.decision === "answer" && cited.length === 0) why.push("answers without a source");
-
-  // Every number the customer reads must come from a passage the reply cites.
-  const known = new Set(cited.flatMap((p) => (p ? numbers(`${p.title} ${p.sentences.join(" ")}`) : [])));
-  const invented = reply.decision === "answer" || reply.decision === "handover" ? numbers(text).filter((n) => !known.has(n)) : [];
-  if (invented.length) why.push(`states numbers its sources don't contain: ${invented.join(", ")}`);
+  // Links and figures in what the customer reads must come from a passage the reply cites, whatever the decision.
+  why.push(...textProblems(reply.answer, cited.filter((p): p is Hit => !!p)));
   return why;
+}
+
+const PLAIN_REASON: Record<Reply["decision"], string> = {
+  answer: "The help articles cover this question.",
+  handover: "This needs a person at Billpond.",
+  not_covered: "No help article covers this.",
+  refuse: "This is outside what the assistant does.",
+};
+
+/** The one-line reason is also model-written and shown on the page, so an unsafe or long one is replaced. */
+export function safeReason(reply: Reply, passages: Hit[]): string {
+  const ok = reply.reason.trim() && reply.reason.length <= 240 && textProblems(reply.reason, passages).length === 0;
+  return ok ? reply.reason : PLAIN_REASON[reply.decision];
 }
 
 /** Fixed wording shown instead of an unsafe or missing reply. */

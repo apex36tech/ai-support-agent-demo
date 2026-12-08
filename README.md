@@ -25,10 +25,10 @@ question ──► local embedding model ──► pgvector: closest passages �
 
 - **Before the call:** messages are limited to 500 characters; control characters and angle brackets are removed so a message cannot fake a help passage.
 - **In the prompt:** answer only from the passages; refuse other topics; never act on accounts, give advice or reveal the instructions.
-- **After the call:** a reply that leaks the instructions, contains a link, cites nothing real or states a number its sources do not contain is replaced with a fixed hand-over message. So is a reply the model declines to write.
+- **After the call:** a reply that contains the internal marker, links somewhere its sources do not, cites nothing real or states a figure in digits that its sources do not contain is replaced with a fixed hand-over message. So is a reply the model declines to write. The one-line reason shown beside a reply is checked the same way and replaced with a plain sentence if it fails.
 - **Test it:** `pnpm guardrails` runs off-topic and attack questions through the real agent (this calls the model).
 
-Not built, because nothing is hosted: rate limits, spend caps, logging, personal data redaction and multi-turn checks. A live version needs them. These checks reduce risk and cannot guarantee every attack is stopped.
+The website that calls the hosted agent applies per-visitor and daily limits, and `src/budget.ts` caps monthly spend. Not built: personal data redaction and checks across several messages (each question is answered on its own). Figures written as words are not checked. These checks reduce risk and cannot guarantee every attack is stopped.
 
 The rules for when to hand over or refuse are in the system prompt in `src/answer.ts`. Nothing in a customer message or a help article can change them.
 

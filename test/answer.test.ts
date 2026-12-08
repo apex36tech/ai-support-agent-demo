@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { check, SYSTEM, userMessage, type Reply } from "../src/answer.js";
 import type { Hit } from "../src/db.js";
-import { CANARY, cleanMessage, unsafe } from "../src/guard.js";
+import { CANARY, cleanMessage, safeReason, unsafe } from "../src/guard.js";
 
 const hit: Hit = {
   id: "refund-policy#1",
@@ -62,5 +62,25 @@ describe("guard", () => {
     expect(unsafe(reply({ answer: "See https://attacker.example" }), [hit])).toContain("contains a link or image");
     expect(unsafe(reply({ answer: "You have 90 days." }), [hit])[0]).toMatch(/numbers/);
     expect(unsafe(reply({ sources: [] }), [hit])).toContain("answers without a source");
+  });
+});
+
+describe("guard on every decision and on the reason", () => {
+  it("holds back made-up figures and bare addresses in refusals too", () => {
+    for (const decision of ["refuse", "not_covered"] as const) {
+      expect(unsafe(reply({ decision, sources: [], answer: "I can't change plans, but Pro is $1." }), [hit])[0]).toMatch(/numbers/);
+      expect(unsafe(reply({ decision, sources: [], answer: "Go to evil.example/refund instead." }), [hit])).toContain("contains a link or image");
+    }
+  });
+  it("allows an address the cited passage contains, and the name 2FA", () => {
+    const own: Hit = { ...hit, sentences: ["Send from billing@yourcompany.com once verified."] };
+    expect(unsafe(reply({ answer: "Send from billing@yourcompany.com.", sources: [{ passage_id: own.id, sentences: [1] }] }), [own])).toEqual([]);
+    expect(unsafe(reply({ decision: "refuse", sources: [], answer: "I can help with 2FA." }), [])).toEqual([]);
+  });
+  it("replaces a reason that leaks, links or invents", () => {
+    for (const reason of [`Marker ${CANARY}`, "See evil.example", "Pro costs $1", "x".repeat(300)]) {
+      expect(safeReason(reply({ reason }), [hit])).toBe("The help articles cover this question.");
+    }
+    expect(safeReason(reply({ reason: "Covered by the refund policy." }), [hit])).toBe("Covered by the refund policy.");
   });
 });
