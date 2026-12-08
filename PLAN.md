@@ -4,7 +4,7 @@ Source: the Labs handoff of 4 Dec 2026 (`spec/LABS-TIER1-PART2-AND-TIER2.md`, se
 
 ## Update, 7 Dec 2026
 
-The website page is being built as a **live chat** instead of a replay, so some rows below about the website no longer describe it. It is not launched: the agent is not hosted, and rate limits and a spend cap still have to be built first.
+The website page is being built as a **live chat** instead of a replay, so some rows below about the website no longer describe it. The agent is hosted on Vercel with its passages in Neon; the website limits requests and `src/budget.ts` caps spend.
 
 ## What changed from the spec, and why
 
@@ -53,8 +53,8 @@ The website page is being built as a **live chat** instead of a replay, so some 
 - [x] README
 - [x] The replay run, saved to `replays/`
 - [x] Guardrails (`src/guard.ts`) and attack questions (`pnpm guardrails`)
-- [ ] Hosting with rate limits and a spend cap, before the live chat can launch
-- [ ] Website: the Labs page (live chat, in review)
+- [x] Hosted on Vercel with Neon; per-visitor limits on the website route; $30 monthly spend cap (`src/budget.ts`)
+- [x] Website: the Labs page (live chat)
 
 ## Choosing the cut-off
 
