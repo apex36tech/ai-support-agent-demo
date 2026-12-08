@@ -11,4 +11,11 @@ create table if not exists passages (
   embedding   vector(384) not null
 );
 
+-- What the hosted agent has spent each month, for the cap in src/budget.ts. Amounts are micro-dollars.
+create table if not exists spend (
+  month      date primary key,
+  usd_micros bigint not null default 0,
+  calls      int    not null default 0
+);
+
 -- 35 articles make a few hundred rows: an exact scan is fast enough, so no approximate index.

@@ -61,15 +61,16 @@ export function userMessage(question: string, passages: Hit[]): string {
 /** The model call, behind a function type so tests can swap in a fake. */
 export type AskModel = (system: string, user: string) => Promise<Reply>;
 
-export function claude(client = new Anthropic()): AskModel {
+export function claude(client = new Anthropic(), onUsage?: (usage: Anthropic.Usage) => void): AskModel {
   return async (system, user) => {
     const res = await client.messages.parse({
       model: ANSWER_MODEL,
-      max_tokens: 16000,
+      max_tokens: 4000, // the largest reply measured used under 1,000; this also bounds the cost of one call
       output_config: { effort: "medium", format: zodOutputFormat(Reply) },
       system,
       messages: [{ role: "user", content: user }],
     });
+    onUsage?.(res.usage);
     if (res.stop_reason === "refusal") throw new Error(`The model declined: ${res.stop_details?.category ?? "no category"}`);
     if (res.stop_reason === "max_tokens") throw new Error("The reply hit max_tokens");
     if (!res.parsed_output) throw new Error("The reply did not match the schema");

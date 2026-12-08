@@ -1,10 +1,13 @@
 // The hosted function behind POST /ask. Only the Apex36 website may call it: it sends
-// AGENT_SHARED_SECRET as a bearer token, and applies the per-visitor and daily limits.
+// AGENT_SHARED_SECRET as a bearer token, and applies the per-visitor and daily limits. The monthly
+// spend cap is here (src/budget.ts).
 // Without that secret set, every request is refused.
 import { createHash, timingSafeEqual } from "node:crypto";
+import Anthropic from "@anthropic-ai/sdk";
 import { env } from "@huggingface/transformers";
 import { handle } from "./agent.js";
-import { claude, type AskModel } from "./answer.js";
+import { claude } from "./answer.js";
+import { cost, RESERVE, reserve, settle } from "./budget.js";
 import { connect } from "./db.js";
 import { toResponse } from "./respond.js";
 
@@ -12,7 +15,7 @@ import { toResponse } from "./respond.js";
 env.allowRemoteModels = false;
 
 let db: ReturnType<typeof connect> | undefined;
-let ask: AskModel | undefined;
+let client: Anthropic | undefined;
 
 const reply = (status: number, body: unknown) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 const digest = (s: string) => createHash("sha256").update(s).digest();
@@ -37,8 +40,28 @@ export async function POST(req: Request): Promise<Response> {
   try {
     if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set");
     db ??= connect();
-    ask ??= claude();
-    return reply(200, toResponse(await handle(db, ask, question)));
+    client ??= new Anthropic();
+    if (!(await reserve(db))) return reply(429, { error: "Demo limit reached for this month." });
+
+    // What to charge: nothing if the model was never asked or the API refused the request, the real
+    // cost when usage came back, and otherwise the whole amount set aside.
+    let charge = 0;
+    const model = claude(client, (usage) => (charge = cost(usage)));
+    try {
+      const turn = await handle(db, async (system, user) => {
+        charge = RESERVE;
+        try {
+          return await model(system, user);
+        } catch (e) {
+          if (e instanceof Anthropic.APIError && e.status) charge = 0;
+          throw e;
+        }
+      }, question);
+      return reply(200, toResponse(turn));
+    } finally {
+      // A failed correction leaves the larger amount counted, which is the safe side.
+      await settle(db, charge).catch((e) => console.error("[budget]", (e as Error).message.slice(0, 200)));
+    }
   } catch (e) {
     console.error("[ask]", (e as Error).message.slice(0, 200));
     return reply(502, { error: "The assistant could not reply." });
