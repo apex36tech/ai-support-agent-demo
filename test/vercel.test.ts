@@ -26,3 +26,22 @@ describe("POST /api/ask", () => {
     expect((await call(`Bearer ${SECRET}`, "x".repeat(5000))).status).toBe(413);
   });
 });
+
+describe("POST /api/duel", () => {
+  const duel = (authorization?: string, body = "{}") =>
+    import("../src/duel.js").then(({ POST: DUEL }) =>
+      DUEL(new Request("http://agent.test/api/duel", { method: "POST", body, headers: authorization ? { authorization } : {} })),
+    );
+  it("refuses a missing or wrong secret", async () => {
+    vi.stubEnv("AGENT_SHARED_SECRET", SECRET);
+    expect((await duel()).status).toBe(401);
+    expect((await duel(`Bearer ${SECRET}x`)).status).toBe(401);
+  });
+  it("checks the message, and rejects an unknown scenario", async () => {
+    vi.stubEnv("AGENT_SHARED_SECRET", SECRET);
+    expect((await duel(`Bearer ${SECRET}`, "{}")).status).toBe(400);
+    expect((await duel(`Bearer ${SECRET}`, JSON.stringify({ question: "x".repeat(1500) }))).status).toBe(400);
+    expect((await duel(`Bearer ${SECRET}`, '{"scenario":"rm -rf"}')).status).toBe(400);
+    expect((await duel(`Bearer ${SECRET}`, "x".repeat(9000))).status).toBe(413);
+  });
+});

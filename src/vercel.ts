@@ -17,10 +17,10 @@ env.allowRemoteModels = false;
 let db: ReturnType<typeof connect> | undefined;
 let client: Anthropic | undefined;
 
-const reply = (status: number, body: unknown) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
+export const reply = (status: number, body: unknown) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 const digest = (s: string) => createHash("sha256").update(s).digest();
 
-function allowed(header: string | null): boolean {
+export function allowed(header: string | null): boolean {
   const secret = process.env.AGENT_SHARED_SECRET ?? "";
   return secret.length >= 32 && timingSafeEqual(digest(header ?? ""), digest(`Bearer ${secret}`));
 }
